@@ -1,5 +1,5 @@
 const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbySuEYCF2YYUaJf-qW2u-MKnCohWDba3sEOrtmfHNpD967DtXEdSU18mVQxPSBy9DdEJw/exec';
-const STORAGE_KEY = 'pengalaman_cerita_cache_v1';
+const STORAGE_KEY = 'pengalaman_cerita_cache_v3';
 const FOUNDER_SESSION_KEY = 'pengalaman_cerita_founder_session';
 const FOUNDER_USER_CACHE_KEY = 'pengalaman_cerita_founder_user';
 
@@ -90,15 +90,24 @@ function saveCachedData(data) {
 async function callBackendPost(payload) {
   const response = await fetch(APPS_SCRIPT_URL, {
     method: 'POST',
+    redirect: 'follow',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify(payload)
   });
-  return response.json();
+  const text = await response.text();
+  try {
+    return JSON.parse(text);
+  } catch {
+    return { ok: false, message: text || 'Respons server tidak valid' };
+  }
 }
 
 async function syncBooksFromServer() {
   try {
-    const res = await fetch(`${APPS_SCRIPT_URL}?action=getBooks`, { cache: 'no-store' });
+    const res = await fetch(`${APPS_SCRIPT_URL}?action=getBooks`, {
+      cache: 'no-store',
+      redirect: 'follow'
+    });
     const data = await res.json();
     if (data && data.ok && Array.isArray(data.books) && data.books.length > 0) {
       appData.books = data.books;
@@ -401,6 +410,8 @@ document.getElementById('openFounderBtn').addEventListener('click', () => {
   if (isFounderLoggedIn()) {
     openFounderPanel();
   } else {
+    const savedUser = localStorage.getItem(FOUNDER_USER_CACHE_KEY) || 'kausar.af';
+    document.getElementById('founderUsername').value = savedUser;
     document.getElementById('founderLoginModal').classList.remove('hidden');
   }
 });
@@ -416,7 +427,7 @@ document.getElementById('closePanelModalBtn').addEventListener('click', () => {
 document.getElementById('founderLoginForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const username = document.getElementById('founderUsername').value.trim();
-  const password = document.getElementById('founderPassword').value;
+  const password = document.getElementById('founderPassword').value.trim();
 
   try {
     const res = await callBackendPost({ action: 'login', username, password });
@@ -428,9 +439,9 @@ document.getElementById('founderLoginForm').addEventListener('submit', async (e)
       openFounderPanel();
       return;
     }
-    alert(res && res.message ? res.message : 'Username atau password tidak sesuai.');
-  } catch {
-    alert('Gagal menghubungi server Apps Script. Pastikan deployment Web App aktif (Anyone).');
+    alert((res && res.message) ? res.message : 'Username atau password tidak sesuai.');
+  } catch (err) {
+    alert('Gagal terhubung ke server: ' + (err && err.message ? err.message : 'Cek koneksi'));
   }
 });
 
@@ -483,13 +494,13 @@ document.getElementById('processEpisodeBtn').addEventListener('click', async () 
   document.getElementById('founderRawText').value = '';
   renderHome();
   renderFounderPagesList();
-  alert(`Diproses ke cache lokal (${newSheets.length} lembar). Periksa koneksi Apps Script untuk sinkronisasi server.`);
+  alert(`Diproses ke cache lokal (${newSheets.length} lembar).`);
 });
 
 document.getElementById('founderSettingsForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const newUsername = document.getElementById('newFounderUsername').value.trim();
-  const newPassword = document.getElementById('newFounderPassword').value;
+  const newPassword = document.getElementById('newFounderPassword').value.trim();
 
   if (!newUsername) {
     alert('Username founder tidak boleh kosong.');

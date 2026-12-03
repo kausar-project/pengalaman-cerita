@@ -157,7 +157,6 @@ button {
   font-size: 0.72rem;
 }
 
-/* Halaman Baca & Animasi Buka Lembaran Buku */
 .reader-view {
   padding: 16px 20px 28px;
   max-width: 820px;
@@ -292,7 +291,6 @@ button {
   gap: 10px;
 }
 
-/* Modal Founder */
 .modal {
   position: fixed;
   inset: 0;
