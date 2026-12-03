@@ -10,7 +10,7 @@
 </head>
 <body data-theme="hitam">
   <!-- Header Global -->
-  <header class="topbar">
+  <header class="topbar" id="globalTopbar">
     <button id="brandHomeTrigger" class="brand-wrap" type="button" aria-label="Kembali ke Beranda">
       <span class="brand-logo" aria-hidden="true">
         <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
@@ -21,18 +21,17 @@
       </span>
       <span class="brand-text-group">
         <span class="brand-title">Pengalaman Cerita</span>
-        <span class="brand-subtitle">Pustaka Cerita & Panduan</span>
+        <span class="brand-subtitle">Komik Narasi & Panduan</span>
       </span>
     </button>
 
     <div class="header-right" id="headerRightControls">
-      <!-- Saat belum login -->
       <button id="openAuthBtn" class="btn-primary btn-sm" type="button">Masuk / Daftar</button>
 
-      <!-- Saat di Beranda (setelah login) -->
+      <!-- Di Beranda & Reader: Lonceng + Foto Profil Bulat -->
       <div id="homeHeaderActions" class="header-actions hidden">
         <button id="notifBellBtn" class="icon-btn bell-btn" type="button" aria-label="Notifikasi">
-          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
             <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
           </svg>
@@ -44,9 +43,9 @@
         </button>
       </div>
 
-      <!-- Saat di Halaman Profil (menggantikan posisi foto profil) -->
-      <button id="hamburgerDrawerBtn" class="icon-btn hamburger-btn hidden" type="button" aria-label="Menu">
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2">
+      <!-- Di Halaman Profil: Menu Slide (Garis 3) menggantikan posisi foto profil -->
+      <button id="hamburgerDrawerBtn" class="icon-btn hamburger-btn hidden" type="button" aria-label="Menu Slide">
+        <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.2">
           <line x1="3" y1="6" x2="21" y2="6"/>
           <line x1="3" y1="12" x2="21" y2="12"/>
           <line x1="3" y1="18" x2="21" y2="18"/>
@@ -85,6 +84,8 @@
           <span id="profileLocationText">Indonesia</span>
           <span>•</span>
           <span id="profileJoinedText">Bergabung 2026</span>
+          <span>•</span>
+          <span id="profileVoiceLabel">Suara: Raka Narator</span>
         </div>
         <div class="fb-profile-actions">
           <button id="quickEditProfileBtn" class="btn-secondary" type="button">Edit Biodata & Foto</button>
@@ -94,46 +95,46 @@
     </div>
   </section>
 
-  <!-- VIEW 3: PEMBACA BUKU (FLIP SHEET + AUDIO) -->
-  <section id="readerView" class="reader-view hidden" aria-label="Halaman Baca Buku">
-    <div class="reader-topbar">
-      <button id="backHomeBtn" class="btn-ghost" type="button">← Beranda</button>
-      <div class="reader-meta">
-        <span id="readerBookTitle" class="reader-book-title"></span>
-        <span id="readerPageIndicator" class="reader-page-indicator"></span>
-      </div>
-      <div class="reader-controls-mini">
-        <label class="toggle-auto">
-          <input id="autoNextToggle" type="checkbox" checked />
-          <span>Auto-Lanjut</span>
-        </label>
-        <label class="speed-wrap">
-          <span>Kecepatan</span>
-          <select id="speedSelect">
+  <!-- VIEW 3: PEMBACA BUKU (LEBAR KONSISTEN + KOMIK BESAR + TOMBOL FLOATING) -->
+  <section id="readerView" class="reader-view hidden" aria-label="Halaman Baca Komik">
+    <div class="reader-container">
+      <div class="reader-strip">
+        <button id="backHomeBtn" class="btn-ghost btn-xs" type="button">← Beranda</button>
+        <div class="reader-strip-center">
+          <span id="readerBookTitle" class="reader-book-title"></span>
+          <span id="readerPageIndicator" class="reader-page-indicator"></span>
+        </div>
+        <div class="reader-strip-right">
+          <label class="toggle-auto" title="Putar suara otomatis saat berganti lembar">
+            <input id="autoNextToggle" type="checkbox" checked />
+            <span>Auto-Play</span>
+          </label>
+          <select id="speedSelect" aria-label="Kecepatan suara">
             <option value="0.8">0.8x</option>
             <option value="1" selected>1.0x</option>
             <option value="1.2">1.2x</option>
-            <option value="1.5">1.5x</option>
+            <option value="1.4">1.4x</option>
           </select>
-        </label>
+        </div>
+      </div>
+
+      <div id="bookStage" class="book-stage">
+        <article id="sheetCard" class="sheet-card">
+          <div id="sheetContent" class="sheet-inner"></div>
+        </article>
       </div>
     </div>
 
-    <div id="bookStage" class="book-stage">
-      <article id="sheetCard" class="sheet-card">
-        <div id="sheetContent" class="sheet-inner"></div>
-      </article>
+    <!-- Tombol Floating agar area baca lega full screen di bawah header -->
+    <div class="floating-reader-bar" role="group" aria-label="Kontrol Baca">
+      <button id="prevPageBtn" class="fab-btn fab-secondary" type="button" aria-label="Lembar Sebelumnya">‹</button>
+      <button id="playAudioBtn" class="fab-btn fab-primary" type="button">▶ Putar Suara</button>
+      <button id="nextPageBtn" class="fab-btn fab-secondary" type="button" aria-label="Lembar Berikutnya">›</button>
     </div>
-
-    <footer class="reader-footer">
-      <button id="prevPageBtn" class="btn-secondary" type="button">Lembar Sebelumnya</button>
-      <button id="playAudioBtn" class="btn-primary" type="button">▶ Putar Suara</button>
-      <button id="nextPageBtn" class="btn-secondary" type="button">Lembar Berikutnya</button>
-    </footer>
   </section>
 
-  <!-- VIEW 4: SUB-HALAMAN MENU GARIS 3 -->
-  <section id="subPageView" class="subpage-view hidden" aria-label="Halaman Pengaturan dan Manajemen">
+  <!-- VIEW 4: SUB-HALAMAN MENU SLIDE -->
+  <section id="subPageView" class="subpage-view hidden" aria-label="Halaman Menu Slide">
     <div class="subpage-header">
       <button id="subPageBackBtn" class="btn-ghost" type="button">← Kembali ke Profil</button>
       <h2 id="subPageTitle" class="subpage-title">Pengaturan</h2>
@@ -147,7 +148,6 @@
         <button class="tab-pill founder-only-el" data-settings-tab="tabUsers" type="button">3. Pengaturan User</button>
       </div>
 
-      <!-- Tab 1: Pengaturan Profil (Edit Biodata & Foto) -->
       <form id="editProfileForm" class="card-panel form-stack">
         <h3>Edit Biodata Profil</h3>
         <div class="avatar-edit-row">
@@ -157,7 +157,7 @@
               Pilih Foto dari Galeri
               <input id="avatarFileInput" type="file" accept="image/*" hidden />
             </label>
-            <span class="hint-text">Foto otomatis dikompresi ringan agar tersimpan di profil.</span>
+            <span class="hint-text">Foto profil bulat bisa diganti kapan saja.</span>
           </div>
         </div>
         <label>
@@ -170,12 +170,11 @@
         </label>
         <label>
           Kota / Domisili
-          <input id="inputLocation" type="text" placeholder="Contoh: Samarinda, Indonesia" />
+          <input id="inputLocation" type="text" placeholder="Contoh: Banjarmasin, Indonesia" />
         </label>
         <button type="submit" class="btn-primary">Simpan Biodata Profil</button>
       </form>
 
-      <!-- Tab 2: Pengaturan Akun (Ubah Username & Password) -->
       <form id="editAccountForm" class="card-panel form-stack hidden">
         <h3>Pengaturan Akun (Username & Password)</h3>
         <label>
@@ -189,7 +188,6 @@
         <button type="submit" class="btn-primary">Simpan Perubahan Akun</button>
       </form>
 
-      <!-- Tab 3: Pengaturan User (Ringkas di dalam Pengaturan) -->
       <div id="tabUsers" class="card-panel form-stack hidden">
         <h3>Kelola & Konfirmasi User</h3>
         <p class="hint-text">Konfirmasi pendaftar baru, tambahkan user manual, atau hapus akun user.</p>
@@ -223,7 +221,7 @@
       </div>
     </div>
 
-    <!-- PANEL C: USER MANAGEMENT LENGKAP -->
+    <!-- PANEL C: USER MANAGEMENT -->
     <div id="panelUserMgmt" class="subpanel hidden">
       <div class="card-panel form-stack">
         <h3>Tambah User Baru Secara Manual</h3>
@@ -245,13 +243,13 @@
       </div>
     </div>
 
-    <!-- PANEL D: TAMBAH BUKU (Proses Cerdas Lembaran + Gambar) -->
+    <!-- PANEL D: TAMBAH BUKU (PROSES CERDAS LEMBARAN + KOMIK SESUAI ISI) -->
     <div id="panelAddBook" class="subpanel hidden">
       <div class="card-panel form-stack">
         <h3>Tambah Buku Baru</h3>
         <label>
           Judul Buku
-          <input id="newBookTitle" type="text" required placeholder="Contoh: Jejak Langkah Malam" />
+          <input id="newBookTitle" type="text" required placeholder="Contoh: Rahasia Pelabuhan Tua" />
         </label>
         <div class="two-col-grid">
           <label>
@@ -280,17 +278,16 @@
         </label>
         <label>
           Kotak Paste Cerita Panjang
-          <textarea id="newBookRawText" rows="7" placeholder="Tempel (paste) naskah cerita panjang di sini. Teks nyasar seperti nomor halaman atau watermark akan otomatis dipotong..."></textarea>
+          <textarea id="newBookRawText" rows="7" placeholder="Tempel (paste) cerita panjang di sini. Sistem akan otomatis memotong teks sampah, membagi lembaran, dan membuat ilustrasi komik yang sesuai isi tiap adegan..."></textarea>
         </label>
 
         <button id="smartProcessBookBtn" class="btn-primary" type="button">
-          ⚡ Proses Cerdas Lembaran & Ilustrasi
+          ⚡ Proses Cerdas Lembaran & Komik Adegan
         </button>
 
-        <!-- Progress Bar Proses Cerdas -->
         <div id="smartProcessProgress" class="process-box hidden">
           <div class="process-status-row">
-            <span id="processStepText">Menganalisis struktur cerita...</span>
+            <span id="processStepText">Menganalisis isi cerita...</span>
             <span id="processPercentText">0%</span>
           </div>
           <div class="progress-track">
@@ -298,28 +295,51 @@
           </div>
         </div>
 
-        <!-- Hasil Preview Lembaran + Gambar Sebelum Save -->
         <div id="generatedBookPreview" class="generated-preview hidden">
           <div class="preview-head">
-            <h4>Hasil Generasi (<span id="generatedSheetCount">0</span> Lembar Siap Simpan)</h4>
-            <button id="saveGeneratedBookBtn" class="btn-primary" type="button">💾 Save Buku ke Beranda</button>
+            <h4>Preview Komik & Lembaran (<span id="generatedSheetCount">0</span> Lembar)</h4>
+            <button id="saveGeneratedBookBtn" class="btn-primary" type="button">💾 Save Buku</button>
           </div>
           <div id="generatedSheetsGrid" class="generated-sheets-grid"></div>
         </div>
       </div>
     </div>
 
-    <!-- PANEL E: EDIT BUKU (List Buku -> Edit / Tambah Episode) -->
+    <!-- PANEL E: EDIT BUKU (Klik Buku -> Pop-Up Edit / Tambah Episode / Hapus) -->
     <div id="panelEditBook" class="subpanel hidden">
       <div id="editBookListCard" class="card-panel form-stack">
-        <h3>Pilih Buku untuk Diedit atau Tambah Episode</h3>
+        <h3>Daftar Buku (Klik Buku untuk Opsi Edit / Tambah Episode / Hapus)</h3>
         <div id="booksManageList" class="user-list-stack"></div>
       </div>
 
-      <div id="editBookDetailCard" class="card-panel form-stack hidden">
+      <!-- Langkah 2A: List Episode setelah klik "Edit" di pop-up -->
+      <div id="episodeListCard" class="card-panel form-stack hidden">
         <div class="modal-head">
-          <h3 id="editingBookHeading">Edit Buku</h3>
-          <button id="backToBookListBtn" class="btn-ghost" type="button">← Daftar Buku</button>
+          <h3 id="episodeListHeading">Daftar Episode</h3>
+          <button id="backToBookListFromEpsBtn" class="btn-ghost" type="button">← Daftar Buku</button>
+        </div>
+        <p class="hint-text">Klik salah satu episode untuk mengedit isi teks dan gambar komik per lembar.</p>
+        <div id="episodeItemsContainer" class="user-list-stack"></div>
+      </div>
+
+      <!-- Langkah 2B: Tambah Episode setelah klik "Tambah Episode" di pop-up -->
+      <div id="addEpisodeCard" class="card-panel form-stack hidden">
+        <div class="modal-head">
+          <h3 id="addEpisodeHeading">Tambah Episode</h3>
+          <button id="backToBookListFromAddEpsBtn" class="btn-ghost" type="button">← Daftar Buku</button>
+        </div>
+        <label>
+          Tempel Isi Episode / Lanjutan Cerita Baru
+          <textarea id="appendEpisodeRawText" rows="6" placeholder="Tempel lanjutan cerita episode baru di sini..."></textarea>
+        </label>
+        <button id="appendEpisodeBtn" class="btn-primary" type="button">⚡ Proses & Simpan Episode Baru</button>
+      </div>
+
+      <!-- Langkah 3: Halaman Edit Isi Episode (Edit Teks & Gambar per Lembar) -->
+      <div id="editEpisodeContentCard" class="card-panel form-stack hidden">
+        <div class="modal-head">
+          <h3 id="editingEpisodeHeading">Edit Isi Episode</h3>
+          <button id="backToEpisodesListBtn" class="btn-ghost" type="button">← List Episode</button>
         </div>
 
         <form id="updateBookMetaForm" class="form-stack">
@@ -353,23 +373,37 @@
 
         <hr class="divider" />
 
-        <div class="form-stack">
-          <h4>Tambah Episode / Lanjutan Cerita</h4>
-          <textarea id="appendEpisodeRawText" rows="5" placeholder="Tempel lanjutan episode baru di sini..."></textarea>
-          <button id="appendEpisodeBtn" class="btn-primary" type="button">⚡ Proses & Tambahkan Episode</button>
-        </div>
+        <div id="episodePagesEditorList" class="pages-editor-stack"></div>
+      </div>
+    </div>
 
-        <hr class="divider" />
-
-        <div class="form-stack">
-          <h4>Daftar Lembaran dalam Buku Ini</h4>
-          <ul id="editBookPagesList" class="pages-manage-list"></ul>
-        </div>
+    <!-- PANEL F: LIST MODEL SUARA (5 Perempuan, 3 Laki-Laki) -->
+    <div id="panelVoices" class="subpanel hidden">
+      <div class="card-panel form-stack">
+        <h3>Model Suara Narasi (5 Perempuan & 3 Laki-Laki)</h3>
+        <p class="hint-text">Pilih karakter suara yang digunakan saat memutar narasi cerita. Klik "Tes Suara" untuk mendengarkan karakter tiap suara.</p>
+        <div id="voiceCatalogContainer" class="voice-grid"></div>
       </div>
     </div>
   </section>
 
-  <!-- SLIDE-IN DRAWER MENU GARIS 3 (Geser mulus memunculkan menu ke kiri) -->
+  <!-- POP-UP AKSI BUKU (Edit - Tambah Episode - Hapus) -->
+  <div id="bookActionModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="bookActionTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="bookActionTitle">Kelola Buku</h2>
+        <button id="closeBookActionModalBtn" class="icon-close" type="button">✕</button>
+      </div>
+      <p id="bookActionSubInfo" class="hint-text"></p>
+      <div class="book-action-stack">
+        <button id="popupActionEditBtn" class="btn-primary full-width" type="button">✏️ Edit (Lihat List Episode & Isi)</button>
+        <button id="popupActionAddEpsBtn" class="btn-secondary full-width" type="button">➕ Tambah Episode</button>
+        <button id="popupActionDeleteBtn" class="btn-danger full-width" type="button">🗑️ Hapus Buku</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MENU SLIDE (Slide mulus memunculkan menu ke kiri) -->
   <div id="drawerBackdrop" class="drawer-backdrop hidden"></div>
   <aside id="sideDrawer" class="side-drawer" aria-hidden="true">
     <div class="drawer-header">
@@ -389,6 +423,9 @@
       </button>
       <button class="drawer-item" data-drawer-action="theme" type="button">
         <span>🎨</span> Edit Tema
+      </button>
+      <button class="drawer-item" data-drawer-action="voices" type="button">
+        <span>🎙️</span> Model Suara (8)
       </button>
       <button class="drawer-item founder-only-el" data-drawer-action="users" type="button">
         <span>👥</span> User Management
@@ -420,7 +457,6 @@
         <button id="switchRegisterTab" class="auth-tab" type="button">Daftar User Baru</button>
       </div>
 
-      <!-- Form Login -->
       <form id="loginForm" class="form-stack">
         <label>
           Username
@@ -433,7 +469,6 @@
         <button type="submit" class="btn-primary full-width">Masuk</button>
       </form>
 
-      <!-- Form Daftar User Baru -->
       <form id="registerForm" class="form-stack hidden">
         <label>
           Buat Username Bebas

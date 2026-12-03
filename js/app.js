@@ -1,19 +1,33 @@
 const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbySuEYCF2YYUaJf-qW2u-MKnCohWDba3sEOrtmfHNpD967DtXEdSU18mVQxPSBy9DdEJw/exec';
-const STORAGE_KEY = 'pengalaman_cerita_state_v4';
-const SESSION_USER_KEY = 'pengalaman_cerita_active_user_v4';
+const STORAGE_KEY = 'pengalaman_cerita_state_v5';
+const SESSION_USER_KEY = 'pengalaman_cerita_active_user_v5';
+
+const VOICE_MODELS = [
+  // 5 Model Suara Perempuan
+  { id: 'f-narator', name: 'Nadia Narator', gender: 'Perempuan', style: 'Lembut & Jelas', pitch: 1.18, rateBoost: 0.98 },
+  { id: 'f-ceria', name: 'Sora Ceria', gender: 'Perempuan', style: 'Ceria & Ekspresif', pitch: 1.32, rateBoost: 1.06 },
+  { id: 'f-tenang', name: 'Rania Tenang', gender: 'Perempuan', style: 'Tenang & Santai', pitch: 1.12, rateBoost: 0.93 },
+  { id: 'f-tegas', name: 'Mira Tegas', gender: 'Perempuan', style: 'Tegas & Fokus', pitch: 1.06, rateBoost: 1.02 },
+  { id: 'f-dramatis', name: 'Kirana Dramatis', gender: 'Perempuan', style: 'Penuh Penjiwaan', pitch: 1.24, rateBoost: 0.95 },
+  // 3 Model Suara Laki-Laki
+  { id: 'm-narator', name: 'Raka Narator', gender: 'Laki-Laki', style: 'Berwibawa & Jelas', pitch: 0.92, rateBoost: 1.0 },
+  { id: 'm-misteri', name: 'Bima Berat', gender: 'Laki-Laki', style: 'Dalam & Misterius', pitch: 0.78, rateBoost: 0.92 },
+  { id: 'm-santai', name: 'Damar Santai', gender: 'Laki-Laki', style: 'Hangat & Kasual', pitch: 0.98, rateBoost: 1.04 }
+];
 
 const DEFAULT_AVATAR_SVG =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%23252630'/%3E%3Ccircle cx='60' cy='46' r='22' fill='%23d4d4dc'/%3E%3Cpath d='M22 108c4-22 20-34 38-34s34 12 38 34' fill='%23d4d4dc'/%3E%3C/svg%3E";
 
 const DEFAULT_STATE = {
   theme: 'hitam',
+  selectedVoiceId: 'm-narator',
   users: [
     {
       username: 'kausar.af',
       role: 'founder',
       status: 'active',
       displayName: 'Kausar AF',
-      bio: 'Founder Pengalaman Cerita — Berbagi kisah, pengalaman, dan panduan bermanfaat.',
+      bio: 'Founder Pengalaman Cerita — Berbagi kisah, komik narasi, dan panduan bermanfaat.',
       location: 'Indonesia',
       avatar: DEFAULT_AVATAR_SVG,
       joined: '2026'
@@ -29,15 +43,17 @@ const DEFAULT_STATE = {
       pages: [
         {
           id: 'p1',
-          text: 'Raka menatap lampu kota yang mulai menyala dari balik jendela. "Kamu yakin ingin pergi malam ini?" tanya Nabila dengan suara pelan.',
-          safeArtNote: 'Ilustrasi garis hitam-putih: dua tokoh di dekat jendela senja',
-          layout: 'layout-top'
+          episode: 1,
+          text: 'Raka berdiri di dekat jendela saat senja mulai memerah. "Kamu yakin ingin pergi malam ini?" tanya Nabila dengan suara pelan.',
+          sceneType: 'dialog-senja',
+          customImageDataUrl: ''
         },
         {
           id: 'p2',
-          text: 'Raka menarik napas panjang lalu mengangguk tegas. "Aku harus memastikan semuanya selesai sebelum pagi."',
-          safeArtNote: 'Ilustrasi garis hitam-putih: ekspresi tegas dan siluet pintu keluar',
-          layout: 'layout-side'
+          episode: 1,
+          text: 'Raka melangkah menuju pintu utama sambil menggenggam ranselnya. "Aku harus memastikan semuanya beres sebelum malam makin larut."',
+          sceneType: 'aksi-perjalanan',
+          customImageDataUrl: ''
         }
       ]
     },
@@ -50,9 +66,10 @@ const DEFAULT_STATE = {
       pages: [
         {
           id: 'h1',
-          text: 'Suara langkah kaki terdengar berulang di ujung lorong kosong. "Jangan menoleh," bisik Tari sambil menggenggam senter yang mulai meredup.',
-          safeArtNote: 'Ilustrasi garis hitam-putih: sorot senter dan bayangan lorong',
-          layout: 'layout-bottom'
+          episode: 1,
+          text: 'Lampu lorong berkedip pelan saat jam dinding berdentang tiga kali. Tari menyorotkan senter ke bayangan di ujung ruangan.',
+          sceneType: 'malam-misteri',
+          customImageDataUrl: ''
         }
       ]
     },
@@ -65,9 +82,10 @@ const DEFAULT_STATE = {
       pages: [
         {
           id: 't1',
-          text: 'Pilih satu prioritas utama setiap pagi sebelum membuka notifikasi. Langkah kecil yang konsisten mengalahkan rencana panjang yang tertunda.',
-          safeArtNote: 'Ilustrasi garis hitam-putih: meja kerja bersih, jam, dan catatan',
-          layout: 'layout-side'
+          episode: 1,
+          text: 'Di meja kerjanya, sebuah buku catatan terbuka menandai tiga target utama hari ini sebelum ia memulai aktivitas.',
+          sceneType: 'refleksi-catatan',
+          customImageDataUrl: ''
         }
       ]
     }
@@ -79,8 +97,11 @@ let currentView = 'home'; // 'home' | 'profile' | 'reader' | 'subpage'
 let currentBookId = null;
 let currentPageIndex = 0;
 let isSpeaking = false;
+let autoPlayChainActive = false;
 let pendingGeneratedBook = null;
+let selectedPopupBookId = null;
 let editingBookId = null;
+let editingEpisodeNumber = 1;
 let pendingAvatarDataUrl = '';
 
 if ('serviceWorker' in navigator) {
@@ -100,6 +121,7 @@ function loadState() {
     if (!parsed.users || parsed.users.length === 0) parsed.users = structuredClone(DEFAULT_STATE.users);
     if (!parsed.books) parsed.books = structuredClone(DEFAULT_STATE.books);
     if (!parsed.theme) parsed.theme = 'hitam';
+    if (!parsed.selectedVoiceId) parsed.selectedVoiceId = 'm-narator';
     return parsed;
   } catch {
     return structuredClone(DEFAULT_STATE);
@@ -119,6 +141,10 @@ function getCurrentUser() {
 function isFounder() {
   const u = getCurrentUser();
   return Boolean(u && u.role === 'founder');
+}
+
+function getSelectedVoiceModel() {
+  return VOICE_MODELS.find((v) => v.id === appState.selectedVoiceId) || VOICE_MODELS[5];
 }
 
 function applyTheme(themeName) {
@@ -157,10 +183,24 @@ async function syncFromServer() {
     const data = await res.json();
     if (data && data.ok) {
       if (Array.isArray(data.books) && data.books.length > 0) {
-        appState.books = data.books;
+        const localPageMap = new Map();
+        appState.books.forEach((b) => {
+          (b.pages || []).forEach((p) => localPageMap.set(p.id, p));
+        });
+        appState.books = data.books.map((srvBook) => ({
+          ...srvBook,
+          pages: (srvBook.pages || []).map((pg) => {
+            const loc = localPageMap.get(pg.id);
+            return {
+              ...pg,
+              episode: pg.episode || (loc && loc.episode) || 1,
+              sceneType: pg.sceneType || (loc && loc.sceneType) || detectSceneFromText(pg.text).type,
+              customImageDataUrl: (loc && loc.customImageDataUrl) || ''
+            };
+          })
+        }));
       }
       if (Array.isArray(data.users) && data.users.length > 0) {
-        // Gabungkan avatar lokal bila ada
         const localAvatarMap = new Map(appState.users.map((u) => [u.username, u.avatar]));
         appState.users = data.users.map((srvUser) => ({
           ...srvUser,
@@ -173,6 +213,106 @@ async function syncFromServer() {
   } catch {
     // Tetap berjalan lancar dari penyimpanan lokal
   }
+}
+
+/* ==================== KOMIK KONTEKSTUAL SESUAI ISI CERITA ==================== */
+function detectSceneFromText(text) {
+  const lower = String(text || '').toLowerCase();
+
+  if (/(malam|gelap|senter|bayangan|lorong|hantu|jam tiga|sunyi|sepi|menoleh|bisik)/.test(lower)) {
+    return { type: 'malam-misteri', label: 'Panel Komik: Suasana Malam & Misteri' };
+  }
+  if (/(".*?"|\btanya\b|\bjawab\b|\bkata\b|\bujar\b|\bbicara\b|\bdialog\b|\bbertanya\b)/.test(lower)) {
+    return { type: 'dialog-tokoh', label: 'Panel Komik: Percakapan & Ekspresi Tokoh' };
+  }
+  if (/(jalan|perjalanan|berangkat|lari|melangkah|pintu|motor|mobil|kapal|pelabuhan|kota|senja)/.test(lower)) {
+    return { type: 'aksi-perjalanan', label: 'Panel Komik: Pergerakan & Perjalanan Adegan' };
+  }
+  if (/(catatan|buku|meja|belajar|tips|langkah|fokus|rencana|kerja|menulis|panduan)/.test(lower)) {
+    return { type: 'refleksi-catatan', label: 'Panel Komik: Fokus, Catatan & Panduan' };
+  }
+  return { type: 'suasana-alam', label: 'Panel Komik: Suasana Latar & Adegan Cerita' };
+}
+
+function renderComicSceneSvg(text, sceneTypeOverride = '') {
+  const detected = detectSceneFromText(text);
+  const sceneType = sceneTypeOverride || detected.type;
+  const label = detected.label;
+
+  let artwork = '';
+  if (sceneType === 'malam-misteri') {
+    artwork = `
+      <rect x="4" y="4" width="352" height="172" fill="#181920" stroke="#141418" stroke-width="3"/>
+      <circle cx="285" cy="42" r="18" fill="#fff8d6" stroke="#141418" stroke-width="2.5"/>
+      <polygon points="82,112 225,55 225,155" fill="#fff5b8" opacity="0.28"/>
+      <circle cx="72" cy="112" r="14" fill="#fff" stroke="#141418" stroke-width="2.5"/>
+      <path d="M52 156 Q72 126 92 156 Z" fill="#fff" stroke="#141418" stroke-width="2.5"/>
+      <rect x="218" y="45" width="76" height="114" fill="#0d0e12" stroke="#9ca3af" stroke-width="2"/>
+      <line x1="12" y1="158" x2="348" y2="158" stroke="#e5e7eb" stroke-width="3"/>
+    `;
+  } else if (sceneType === 'dialog-tokoh') {
+    artwork = `
+      <rect x="4" y="4" width="352" height="172" fill="#fff" stroke="#141418" stroke-width="3"/>
+      <circle cx="96" cy="72" r="22" fill="#f5f5f7" stroke="#141418" stroke-width="2.8"/>
+      <path d="M62 156 Q96 106 130 156 Z" fill="#e5e7eb" stroke="#141418" stroke-width="2.8"/>
+      <circle cx="264" cy="72" r="22" fill="#f5f5f7" stroke="#141418" stroke-width="2.8"/>
+      <path d="M230 156 Q264 106 298 156 Z" fill="#d1d5db" stroke="#141418" stroke-width="2.8"/>
+      <rect x="42" y="16" width="112" height="32" rx="12" fill="#fff" stroke="#141418" stroke-width="2.4"/>
+      <polygon points="94,48 106,48 98,58" fill="#fff" stroke="#141418" stroke-width="2"/>
+      <rect x="206" y="16" width="112" height="32" rx="12" fill="#fff" stroke="#141418" stroke-width="2.4"/>
+      <polygon points="256,48 268,48 262,58" fill="#fff" stroke="#141418" stroke-width="2"/>
+      <line x1="12" y1="158" x2="348" y2="158" stroke="#141418" stroke-width="3"/>
+    `;
+  } else if (sceneType === 'aksi-perjalanan') {
+    artwork = `
+      <rect x="4" y="4" width="352" height="172" fill="#fff" stroke="#141418" stroke-width="3"/>
+      <line x1="26" y1="34" x2="96" y2="34" stroke="#141418" stroke-width="2.5"/>
+      <line x1="42" y1="46" x2="88" y2="46" stroke="#141418" stroke-width="2.2"/>
+      <circle cx="176" cy="72" r="20" fill="#fff" stroke="#141418" stroke-width="2.8"/>
+      <path d="M148 152 L176 96 L204 152 Z" fill="#e5e7eb" stroke="#141418" stroke-width="2.8"/>
+      <path d="M24 156 L120 124 L336 156 Z" fill="#f3f4f6" stroke="#141418" stroke-width="2.5"/>
+      <line x1="12" y1="158" x2="348" y2="158" stroke="#141418" stroke-width="3"/>
+    `;
+  } else if (sceneType === 'refleksi-catatan') {
+    artwork = `
+      <rect x="4" y="4" width="352" height="172" fill="#fff" stroke="#141418" stroke-width="3"/>
+      <rect x="54" y="34" width="116" height="104" rx="6" fill="#fef9c3" stroke="#141418" stroke-width="2.6"/>
+      <line x1="72" y1="58" x2="152" y2="58" stroke="#141418" stroke-width="2.2"/>
+      <line x1="72" y1="78" x2="142" y2="78" stroke="#141418" stroke-width="2.2"/>
+      <line x1="72" y1="98" x2="128" y2="98" stroke="#141418" stroke-width="2.2"/>
+      <circle cx="256" cy="86" r="34" fill="#fff" stroke="#141418" stroke-width="2.6"/>
+      <line x1="256" y1="86" x2="256" y2="62" stroke="#141418" stroke-width="2.6"/>
+      <line x1="256" y1="86" x2="276" y2="86" stroke="#141418" stroke-width="2.6"/>
+      <line x1="12" y1="158" x2="348" y2="158" stroke="#141418" stroke-width="3"/>
+    `;
+  } else {
+    artwork = `
+      <rect x="4" y="4" width="352" height="172" fill="#fff" stroke="#141418" stroke-width="3"/>
+      <circle cx="276" cy="48" r="20" fill="#fef08a" stroke="#141418" stroke-width="2.6"/>
+      <path d="M24 156 L112 72 L196 156 Z" fill="#e5e7eb" stroke="#141418" stroke-width="2.6"/>
+      <path d="M148 156 L236 86 L326 156 Z" fill="#d1d5db" stroke="#141418" stroke-width="2.6"/>
+      <line x1="12" y1="158" x2="348" y2="158" stroke="#141418" stroke-width="3"/>
+    `;
+  }
+
+  return {
+    label,
+    svg: `<svg viewBox="0 0 360 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${artwork}</svg>`
+  };
+}
+
+function renderPageArtworkHtml(page, fallbackText) {
+  if (page && page.customImageDataUrl) {
+    return `
+      <img src="${page.customImageDataUrl}" alt="Ilustrasi Komik Lembaran" style="width:100%;height:235px;object-fit:cover;display:block;" />
+      <div class="sheet-caption-bar">Ilustrasi Kustom Lembaran</div>
+    `;
+  }
+  const comic = renderComicSceneSvg(fallbackText, page ? page.sceneType : '');
+  return `
+    ${comic.svg}
+    <div class="sheet-caption-bar">${escapeHtml(comic.label)}</div>
+  `;
 }
 
 /* ==================== NAVIGASI VIEW & HEADER ==================== */
@@ -206,16 +346,13 @@ function updateHeaderControls() {
   document.getElementById('drawerUserRole').textContent = user.role === 'founder' ? 'Founder' : 'Member';
 
   if (currentView === 'profile') {
-    // Di halaman profil: menu garis 3 menggantikan posisi foto profil di kanan atas
     homeHeaderActions.classList.add('hidden');
     hamburgerBtn.classList.remove('hidden');
   } else {
-    // Di beranda/lainnya: lonceng + foto profil bulat
     homeHeaderActions.classList.remove('hidden');
     hamburgerBtn.classList.add('hidden');
   }
 
-  // Hak akses Founder
   document.querySelectorAll('.founder-only-el').forEach((el) => {
     el.classList.toggle('hidden', !isFounder());
   });
@@ -268,27 +405,7 @@ function renderNotifications() {
     .join('');
 }
 
-/* ==================== BERANDA & ILUSTRASI ==================== */
-function createCleanInkSvg(seedText) {
-  let hash = 0;
-  for (let i = 0; i < seedText.length; i++) {
-    hash = (hash * 31 + seedText.charCodeAt(i)) % 1000;
-  }
-  const cx = 75 + (hash % 155);
-  const cy = 48 + (hash % 42);
-  const peakX = 65 + (hash % 60);
-  return `
-    <svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <rect x="6" y="6" width="308" height="128" rx="6" fill="#fff" stroke="#141416" stroke-width="2.5"/>
-      <circle cx="${cx}" cy="${cy}" r="20" fill="none" stroke="#141416" stroke-width="2.5"/>
-      <line x1="26" y1="110" x2="294" y2="110" stroke="#141416" stroke-width="2.5"/>
-      <path d="M 38 110 L ${peakX} 64 L ${peakX + 42} 110" fill="none" stroke="#141416" stroke-width="2.5"/>
-      <line x1="168" y1="26" x2="278" y2="26" stroke="#141416" stroke-width="2"/>
-      <line x1="168" y1="38" x2="246" y2="38" stroke="#141416" stroke-width="2"/>
-    </svg>
-  `;
-}
-
+/* ==================== BERANDA ==================== */
 function renderHome() {
   const container = document.getElementById('categoryRows');
   const categories = [...new Set(appState.books.map((b) => b.category))];
@@ -297,20 +414,22 @@ function renderHome() {
     .map((cat) => {
       const booksInCat = appState.books.filter((b) => b.category === cat);
       const cardsHtml = booksInCat
-        .map(
-          (book) => `
-          <button class="book-card" type="button" onclick="openBook('${book.id}')">
-            <div class="book-cover-frame">
-              <div class="book-cover-svg">${createCleanInkSvg(book.title)}</div>
-              <div class="book-cover-title">${escapeHtml(book.title)}</div>
-            </div>
-            <div class="book-card-meta">
-              <span>Ep. ${book.episodes}</span>
-              <span class="status-pill">${escapeHtml(book.status)}</span>
-            </div>
-          </button>
-        `
-        )
+        .map((book) => {
+          const firstText = (book.pages && book.pages[0] && book.pages[0].text) || book.title;
+          const comic = renderComicSceneSvg(firstText, (book.pages && book.pages[0] && book.pages[0].sceneType) || '');
+          return `
+            <button class="book-card" type="button" onclick="openBook('${book.id}')">
+              <div class="book-cover-frame">
+                <div class="book-cover-svg">${comic.svg}</div>
+                <div class="book-cover-title">${escapeHtml(book.title)}</div>
+              </div>
+              <div class="book-card-meta">
+                <span>Ep. ${book.episodes}</span>
+                <span class="status-pill">${escapeHtml(book.status)}</span>
+              </div>
+            </button>
+          `;
+        })
         .join('');
 
       return `
@@ -328,6 +447,7 @@ function renderProfileCard() {
   const user = getCurrentUser();
   if (!user) return;
 
+  const voice = getSelectedVoiceModel();
   document.getElementById('profileCardAvatar').src = user.avatar || DEFAULT_AVATAR_SVG;
   document.getElementById('profileDisplayName').textContent = user.displayName || user.username;
   document.getElementById('profileUsernameTag').textContent = `@${user.username}`;
@@ -335,9 +455,10 @@ function renderProfileCard() {
   document.getElementById('profileBioText').textContent = user.bio || 'Belum ada biodata.';
   document.getElementById('profileLocationText').textContent = user.location || 'Indonesia';
   document.getElementById('profileJoinedText').textContent = `Bergabung ${user.joined || '2026'}`;
+  document.getElementById('profileVoiceLabel').textContent = `Suara: ${voice.name}`;
 }
 
-/* ==================== SLIDE-IN DRAWER MENU GARIS 3 ==================== */
+/* ==================== MENU SLIDE ==================== */
 function openDrawer() {
   document.getElementById('drawerBackdrop').classList.remove('hidden');
   document.getElementById('sideDrawer').classList.add('open');
@@ -366,6 +487,10 @@ function openSubPage(action) {
     titleEl.textContent = 'Edit Tema';
     document.getElementById('panelTheme').classList.remove('hidden');
     applyTheme(appState.theme);
+  } else if (action === 'voices') {
+    titleEl.textContent = 'Model Suara';
+    document.getElementById('panelVoices').classList.remove('hidden');
+    renderVoiceCatalog();
   } else if (action === 'users') {
     titleEl.textContent = 'User Management';
     document.getElementById('panelUserMgmt').classList.remove('hidden');
@@ -379,13 +504,54 @@ function openSubPage(action) {
   } else if (action === 'edit-book') {
     titleEl.textContent = 'Edit Buku';
     document.getElementById('panelEditBook').classList.remove('hidden');
-    document.getElementById('editBookListCard').classList.remove('hidden');
-    document.getElementById('editBookDetailCard').classList.add('hidden');
-    renderBooksManageList();
+    showEditBookListView();
   }
 }
 
-/* ==================== PENGATURAN (1. PROFIL, 2. AKUN, 3. USER) ==================== */
+/* ==================== LIST MODEL SUARA (5 PEREMPUAN, 3 LAKI-LAKI) ==================== */
+function renderVoiceCatalog() {
+  const container = document.getElementById('voiceCatalogContainer');
+  container.innerHTML = VOICE_MODELS.map((v) => {
+    const isSelected = v.id === appState.selectedVoiceId;
+    return `
+      <div class="voice-card ${isSelected ? 'active-voice' : ''}">
+        <div class="voice-top-row">
+          <strong>${escapeHtml(v.name)}</strong>
+          <span class="gender-tag">${escapeHtml(v.gender)}</span>
+        </div>
+        <div class="list-row-sub">Gaya: ${escapeHtml(v.style)}</div>
+        <div class="row-btn-group">
+          <button class="${isSelected ? 'btn-primary' : 'btn-secondary'} btn-sm" type="button" onclick="selectVoiceModel('${v.id}')">
+            ${isSelected ? '✓ Aktif' : 'Pilih Suara'}
+          </button>
+          <button class="btn-ghost btn-sm" type="button" onclick="previewVoiceModel('${v.id}')">▶ Tes</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function selectVoiceModel(voiceId) {
+  appState.selectedVoiceId = voiceId;
+  saveState();
+  renderVoiceCatalog();
+  renderProfileCard();
+}
+
+function previewVoiceModel(voiceId) {
+  const model = VOICE_MODELS.find((v) => v.id === voiceId);
+  if (!model || !('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(
+    `Halo, ini suara ${model.name}, karakter ${model.gender} dengan gaya ${model.style}.`
+  );
+  utter.lang = 'id-ID';
+  utter.pitch = model.pitch;
+  utter.rate = Math.max(0.75, Math.min(1.5, model.rateBoost));
+  window.speechSynthesis.speak(utter);
+}
+
+/* ==================== PENGATURAN ==================== */
 function switchSettingsTab(tabId) {
   document.querySelectorAll('.tab-pill').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.settingsTab === tabId);
@@ -459,9 +625,7 @@ document.getElementById('editProfileForm').addEventListener('submit', async (e) 
       bio: user.bio,
       location: user.location
     });
-  } catch {
-    // Tersimpan di lokal
-  }
+  } catch {}
 });
 
 document.getElementById('editAccountForm').addEventListener('submit', async (e) => {
@@ -486,23 +650,17 @@ document.getElementById('editAccountForm').addEventListener('submit', async (e) 
   document.getElementById('inputNewPassword').value = '';
 
   try {
-    const res = await callBackendPost({
+    await callBackendPost({
       action: 'updateCredentials',
       oldUsername,
       newUsername,
       newPassword
     });
-    if (res && res.ok) {
-      alert('Username / password akun berhasil disimpan.');
-      return;
-    }
-  } catch {
-    // Fallback
-  }
+  } catch {}
   alert('Perubahan akun tersimpan.');
 });
 
-/* ==================== USER MANAGEMENT & KONFIRMASI ==================== */
+/* ==================== USER MANAGEMENT ==================== */
 function renderUserManagement() {
   const pending = appState.users.filter((u) => u.status === 'pending');
   const active = appState.users.filter((u) => u.status === 'active');
@@ -567,29 +725,22 @@ async function approveUser(username) {
   updateNotificationBadge();
   renderNotifications();
   renderUserManagement();
-
   try {
     await callBackendPost({ action: 'approveUser', username });
-  } catch {
-    // Tersimpan di lokal
-  }
+  } catch {}
 }
 
 async function removeUser(username) {
   const target = appState.users.find((u) => u.username === username);
   if (!target || target.role === 'founder') return;
-
   appState.users = appState.users.filter((u) => u.username !== username);
   saveState();
   updateNotificationBadge();
   renderNotifications();
   renderUserManagement();
-
   try {
     await callBackendPost({ action: 'deleteUser', username });
-  } catch {
-    // Tersimpan di lokal
-  }
+  } catch {}
 }
 
 document.getElementById('manualAddUserForm').addEventListener('submit', async (e) => {
@@ -616,16 +767,14 @@ document.getElementById('manualAddUserForm').addEventListener('submit', async (e
   saveState();
   document.getElementById('manualAddUserForm').reset();
   renderUserManagement();
-  alert(`User @${username} berhasil ditambahkan & langsung aktif.`);
+  alert(`User @${username} berhasil ditambahkan & aktif.`);
 
   try {
     await callBackendPost({ action: 'addUser', username, password, status: 'active' });
-  } catch {
-    // Tersimpan di lokal
-  }
+  } catch {}
 });
 
-/* ==================== TAMBAH BUKU (PROSES CERDAS LEMBARAN + GAMBAR) ==================== */
+/* ==================== TAMBAH BUKU (PROSES CERDAS LEMBARAN + KOMIK) ==================== */
 function autoCutNonStoryText(rawText) {
   const noisePatterns = [
     /^halaman\s+\d+(\s+dari\s+\d+)?$/i,
@@ -649,22 +798,23 @@ function autoCutNonStoryText(rawText) {
     .trim();
 }
 
-function smartGenerateSheets(cleanText, bookTitle) {
+function smartGenerateSheets(cleanText, episodeNum = 1) {
   const paragraphs = cleanText.split('\n\n').filter(Boolean);
-  const layouts = ['layout-top', 'layout-side', 'layout-bottom'];
   const sheets = [];
   let buffer = [];
 
   for (let i = 0; i < paragraphs.length; i++) {
     buffer.push(paragraphs[i]);
     const joined = buffer.join('\n\n');
-    if (joined.length >= 165 || i === paragraphs.length - 1) {
+    if (joined.length >= 160 || i === paragraphs.length - 1) {
       const idx = sheets.length;
+      const scene = detectSceneFromText(joined);
       sheets.push({
         id: `pg-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+        episode: episodeNum,
         text: joined,
-        safeArtNote: `Ilustrasi adegan lembar ${idx + 1} (${bookTitle})`,
-        layout: layouts[idx % layouts.length]
+        sceneType: scene.type,
+        customImageDataUrl: ''
       });
       buffer = [];
     }
@@ -695,9 +845,9 @@ document.getElementById('smartProcessBookBtn').addEventListener('click', () => {
 
   const steps = [
     { pct: 25, msg: 'Memotong teks non-cerita (Auto-Cut)...' },
-    { pct: 55, msg: 'Memecah naskah menjadi lembaran terstruktur...' },
-    { pct: 85, msg: 'Menghasilkan ilustrasi garis hitam-putih per lembar...' },
-    { pct: 100, msg: 'Selesai! Siap disimpan ke pustaka.' }
+    { pct: 58, msg: 'Membagi cerita panjang menjadi lembaran...' },
+    { pct: 88, msg: 'Menyesuaikan panel komik dengan konteks tiap adegan...' },
+    { pct: 100, msg: 'Selesai! Siap disimpan.' }
   ];
 
   let stepIdx = 0;
@@ -710,7 +860,7 @@ document.getElementById('smartProcessBookBtn').addEventListener('click', () => {
     if (stepIdx >= steps.length) {
       clearInterval(timer);
       const clean = autoCutNonStoryText(rawText);
-      const sheets = smartGenerateSheets(clean, title);
+      const sheets = smartGenerateSheets(clean, episode);
       pendingGeneratedBook = {
         id: `book-${Date.now()}`,
         title,
@@ -722,19 +872,20 @@ document.getElementById('smartProcessBookBtn').addEventListener('click', () => {
 
       document.getElementById('generatedSheetCount').textContent = String(sheets.length);
       document.getElementById('generatedSheetsGrid').innerHTML = sheets
-        .map(
-          (sh, i) => `
-          <div class="mini-sheet-card">
-            <strong>Lembar ${i + 1}</strong>
-            ${createCleanInkSvg(`${title}-${i}-${sh.text}`)}
-            <div>${escapeHtml(sh.text.slice(0, 110))}${sh.text.length > 110 ? '...' : ''}</div>
-          </div>
-        `
-        )
+        .map((sh, i) => {
+          const comic = renderComicSceneSvg(sh.text, sh.sceneType);
+          return `
+            <div class="mini-sheet-card">
+              <strong>Lembar ${i + 1} • ${escapeHtml(comic.label)}</strong>
+              ${comic.svg}
+              <div>${escapeHtml(sh.text.slice(0, 105))}${sh.text.length > 105 ? '...' : ''}</div>
+            </div>
+          `;
+        })
         .join('');
       previewBox.classList.remove('hidden');
     }
-  }, 320);
+  }, 300);
 });
 
 document.getElementById('saveGeneratedBookBtn').addEventListener('click', async () => {
@@ -747,9 +898,7 @@ document.getElementById('saveGeneratedBookBtn').addEventListener('click', async 
 
   try {
     await callBackendPost({ action: 'createBook', book: bookToSave });
-  } catch {
-    // Tersimpan di lokal
-  }
+  } catch {}
 
   pendingGeneratedBook = null;
   document.getElementById('newBookTitle').value = '';
@@ -757,58 +906,273 @@ document.getElementById('saveGeneratedBookBtn').addEventListener('click', async 
   document.getElementById('generatedBookPreview').classList.add('hidden');
   document.getElementById('smartProcessProgress').classList.add('hidden');
 
-  alert(`Buku "${bookToSave.title}" (${bookToSave.pages.length} lembar) berhasil disimpan!`);
+  alert(`Buku "${bookToSave.title}" (${bookToSave.pages.length} lembar komik) berhasil disimpan!`);
   showView('home');
 });
 
-/* ==================== EDIT BUKU (LIST -> EDIT / TAMBAH EPISODE) ==================== */
+/* ==================== EDIT BUKU: POP-UP -> LIST EPISODE -> EDIT ISI & GAMBAR ==================== */
+function showEditBookListView() {
+  document.getElementById('editBookListCard').classList.remove('hidden');
+  document.getElementById('episodeListCard').classList.add('hidden');
+  document.getElementById('addEpisodeCard').classList.add('hidden');
+  document.getElementById('editEpisodeContentCard').classList.add('hidden');
+  renderBooksManageList();
+}
+
 function renderBooksManageList() {
   const listEl = document.getElementById('booksManageList');
+  if (appState.books.length === 0) {
+    listEl.innerHTML = `<p class="hint-text">Belum ada buku tersimpan.</p>`;
+    return;
+  }
+
   listEl.innerHTML = appState.books
     .map(
       (b) => `
-      <div class="list-row-card">
+      <button class="list-row-card clickable-card" type="button" onclick="openBookActionPopup('${b.id}')">
         <div class="list-row-info">
           <strong>${escapeHtml(b.title)}</strong>
           <span class="list-row-sub">${escapeHtml(b.category)} • ${b.episodes} Episode • ${b.pages.length} Lembar • ${escapeHtml(b.status)}</span>
         </div>
-        <button class="btn-secondary btn-sm" type="button" onclick="openEditBookDetail('${b.id}')">Edit / + Episode</button>
-      </div>
+        <span class="btn-secondary btn-sm">Pilih ▾</span>
+      </button>
     `
     )
     .join('');
 }
 
-function openEditBookDetail(bookId) {
+function openBookActionPopup(bookId) {
+  const book = appState.books.find((b) => b.id === bookId);
+  if (!book) return;
+  selectedPopupBookId = book.id;
+  document.getElementById('bookActionTitle').textContent = book.title;
+  document.getElementById('bookActionSubInfo').textContent =
+    `${book.category} • ${book.episodes} Episode • ${book.pages.length} Lembar`;
+  document.getElementById('bookActionModal').classList.remove('hidden');
+}
+
+function closeBookActionPopup() {
+  document.getElementById('bookActionModal').classList.add('hidden');
+}
+
+document.getElementById('closeBookActionModalBtn').addEventListener('click', closeBookActionPopup);
+
+document.getElementById('popupActionEditBtn').addEventListener('click', () => {
+  const bookId = selectedPopupBookId;
+  closeBookActionPopup();
+  if (bookId) openBookEpisodesList(bookId);
+});
+
+document.getElementById('popupActionAddEpsBtn').addEventListener('click', () => {
+  const bookId = selectedPopupBookId;
+  closeBookActionPopup();
+  if (bookId) openAddEpisodeForm(bookId);
+});
+
+document.getElementById('popupActionDeleteBtn').addEventListener('click', async () => {
+  const bookId = selectedPopupBookId;
+  closeBookActionPopup();
   const book = appState.books.find((b) => b.id === bookId);
   if (!book) return;
 
-  editingBookId = book.id;
-  document.getElementById('editBookListCard').classList.add('hidden');
-  document.getElementById('editBookDetailCard').classList.remove('hidden');
+  const ok = confirm(`Yakin ingin menghapus buku "${book.title}"?`);
+  if (!ok) return;
 
-  document.getElementById('editingBookHeading').textContent = `Edit: ${book.title}`;
+  appState.books = appState.books.filter((b) => b.id !== bookId);
+  saveState();
+  renderHome();
+  renderBooksManageList();
+
+  try {
+    await callBackendPost({ action: 'deleteBook', bookId });
+  } catch {}
+});
+
+function openBookEpisodesList(bookId) {
+  const book = appState.books.find((b) => b.id === bookId);
+  if (!book) return;
+  editingBookId = book.id;
+
+  document.getElementById('editBookListCard').classList.add('hidden');
+  document.getElementById('addEpisodeCard').classList.add('hidden');
+  document.getElementById('editEpisodeContentCard').classList.add('hidden');
+  document.getElementById('episodeListCard').classList.remove('hidden');
+
+  document.getElementById('episodeListHeading').textContent = `List Episode — ${book.title}`;
+
+  const epsNumbers = new Set();
+  for (let e = 1; e <= Math.max(1, Number(book.episodes) || 1); e++) epsNumbers.add(e);
+  (book.pages || []).forEach((p) => epsNumbers.add(Number(p.episode) || 1));
+
+  const sortedEps = [...epsNumbers].sort((a, b) => a - b);
+  document.getElementById('episodeItemsContainer').innerHTML = sortedEps
+    .map((epNum) => {
+      const countInEp = (book.pages || []).filter((p) => (Number(p.episode) || 1) === epNum).length;
+      return `
+        <button class="list-row-card clickable-card" type="button" onclick="openEpisodeContentEditor('${book.id}', ${epNum})">
+          <div class="list-row-info">
+            <strong>Episode ${epNum}</strong>
+            <span class="list-row-sub">${countInEp} Lembar cerita & komik</span>
+          </div>
+          <span class="btn-primary btn-sm">Edit Isi</span>
+        </button>
+      `;
+    })
+    .join('');
+}
+
+function openAddEpisodeForm(bookId) {
+  const book = appState.books.find((b) => b.id === bookId);
+  if (!book) return;
+  editingBookId = book.id;
+
+  document.getElementById('editBookListCard').classList.add('hidden');
+  document.getElementById('episodeListCard').classList.add('hidden');
+  document.getElementById('editEpisodeContentCard').classList.add('hidden');
+  document.getElementById('addEpisodeCard').classList.remove('hidden');
+
+  document.getElementById('addEpisodeHeading').textContent = `Tambah Episode — ${book.title}`;
+  document.getElementById('appendEpisodeRawText').value = '';
+}
+
+document.getElementById('appendEpisodeBtn').addEventListener('click', async () => {
+  const book = appState.books.find((b) => b.id === editingBookId);
+  const rawText = document.getElementById('appendEpisodeRawText').value;
+  if (!book || !rawText.trim()) {
+    alert('Tempel teks episode baru terlebih dahulu.');
+    return;
+  }
+
+  const nextEpisodeNum = Math.max(1, Number(book.episodes) || 1) + 1;
+  const clean = autoCutNonStoryText(rawText);
+  const newSheets = smartGenerateSheets(clean, nextEpisodeNum);
+
+  book.pages.push(...newSheets);
+  book.episodes = nextEpisodeNum;
+  saveState();
+  renderHome();
+  openBookEpisodesList(book.id);
+  alert(`Episode ${nextEpisodeNum} (${newSheets.length} lembar komik) berhasil ditambahkan.`);
+
+  try {
+    await callBackendPost({ action: 'addEpisode', bookId: book.id, rawText });
+  } catch {}
+});
+
+function openEpisodeContentEditor(bookId, epNum) {
+  const book = appState.books.find((b) => b.id === bookId);
+  if (!book) return;
+  editingBookId = book.id;
+  editingEpisodeNumber = Number(epNum) || 1;
+
+  document.getElementById('episodeListCard').classList.add('hidden');
+  document.getElementById('editEpisodeContentCard').classList.remove('hidden');
+
+  document.getElementById('editingEpisodeHeading').textContent = `${book.title} — Episode ${editingEpisodeNumber}`;
   document.getElementById('editBookTitleInput').value = book.title;
   document.getElementById('editBookCategoryInput').value = book.category;
   document.getElementById('editBookStatusInput').value = book.status;
-  document.getElementById('appendEpisodeRawText').value = '';
-  renderEditBookPagesList();
+
+  renderEpisodePagesEditor();
 }
 
-function renderEditBookPagesList() {
+function renderEpisodePagesEditor() {
   const book = appState.books.find((b) => b.id === editingBookId);
   if (!book) return;
 
-  document.getElementById('editBookPagesList').innerHTML = book.pages
-    .map(
-      (pg, idx) => `
-      <li class="page-manage-item">
-        <span><strong>Lembar ${idx + 1}:</strong> ${escapeHtml(pg.text.slice(0, 75))}${pg.text.length > 75 ? '...' : ''}</span>
-        <button class="btn-ghost btn-sm" type="button" onclick="deletePageFromBook('${book.id}', '${pg.id}')">Hapus</button>
-      </li>
-    `
-    )
+  const epPages = (book.pages || []).filter((p) => (Number(p.episode) || 1) === editingEpisodeNumber);
+  const wrap = document.getElementById('episodePagesEditorList');
+
+  if (epPages.length === 0) {
+    wrap.innerHTML = `<p class="hint-text">Belum ada lembar pada episode ini.</p>`;
+    return;
+  }
+
+  wrap.innerHTML = epPages
+    .map((pg, idx) => {
+      const sceneOptions = [
+        { val: 'dialog-tokoh', label: 'Komik: Percakapan Tokoh' },
+        { val: 'malam-misteri', label: 'Komik: Malam & Misteri' },
+        { val: 'aksi-perjalanan', label: 'Komik: Perjalanan & Aksi' },
+        { val: 'refleksi-catatan', label: 'Komik: Catatan & Panduan' },
+        { val: 'suasana-alam', label: 'Komik: Suasana Latar' }
+      ]
+        .map((opt) => `<option value="${opt.val}" ${pg.sceneType === opt.val ? 'selected' : ''}>${opt.label}</option>`)
+        .join('');
+
+      return `
+        <div class="page-edit-card">
+          <strong>Lembar ${idx + 1}</strong>
+          <div class="page-edit-comic-box">
+            ${renderPageArtworkHtml(pg, pg.text)}
+          </div>
+          <div class="row-btn-group">
+            <select onchange="changePageSceneType('${book.id}', '${pg.id}', this.value)">
+              ${sceneOptions}
+            </select>
+            <label class="btn-secondary btn-sm file-upload-label">
+              Ganti Gambar
+              <input type="file" accept="image/*" hidden onchange="uploadPageImage('${book.id}', '${pg.id}', this.files[0])" />
+            </label>
+            <button class="btn-ghost btn-sm" type="button" onclick="deletePageFromBook('${book.id}', '${pg.id}')">Hapus</button>
+          </div>
+          <textarea rows="3" onchange="updatePageText('${book.id}', '${pg.id}', this.value)">${escapeHtml(pg.text)}</textarea>
+        </div>
+      `;
+    })
     .join('');
+}
+
+function updatePageText(bookId, pageId, newText) {
+  const book = appState.books.find((b) => b.id === bookId);
+  if (!book) return;
+  const pg = book.pages.find((p) => p.id === pageId);
+  if (!pg) return;
+  pg.text = newText;
+  if (!pg.customImageDataUrl) {
+    pg.sceneType = detectSceneFromText(newText).type;
+  }
+  saveState();
+  renderHome();
+  renderEpisodePagesEditor();
+}
+
+function changePageSceneType(bookId, pageId, newSceneType) {
+  const book = appState.books.find((b) => b.id === bookId);
+  if (!book) return;
+  const pg = book.pages.find((p) => p.id === pageId);
+  if (!pg) return;
+  pg.customImageDataUrl = '';
+  pg.sceneType = newSceneType;
+  saveState();
+  renderHome();
+  renderEpisodePagesEditor();
+}
+
+function uploadPageImage(bookId, pageId, file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 480;
+      canvas.height = 270;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+      const book = appState.books.find((b) => b.id === bookId);
+      const pg = book && book.pages.find((p) => p.id === pageId);
+      if (pg) {
+        pg.customImageDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+        saveState();
+        renderHome();
+        renderEpisodePagesEditor();
+      }
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
 }
 
 document.getElementById('updateBookMetaForm').addEventListener('submit', async (e) => {
@@ -832,32 +1196,7 @@ document.getElementById('updateBookMetaForm').addEventListener('submit', async (
       category: book.category,
       status: book.status
     });
-  } catch {
-    // Tersimpan di lokal
-  }
-});
-
-document.getElementById('appendEpisodeBtn').addEventListener('click', async () => {
-  const book = appState.books.find((b) => b.id === editingBookId);
-  const rawText = document.getElementById('appendEpisodeRawText').value;
-  if (!book || !rawText.trim()) return;
-
-  const clean = autoCutNonStoryText(rawText);
-  const newSheets = smartGenerateSheets(clean, book.title);
-  book.pages.push(...newSheets);
-  book.episodes += 1;
-
-  saveState();
-  renderHome();
-  renderEditBookPagesList();
-  document.getElementById('appendEpisodeRawText').value = '';
-  alert(`Berhasil menambahkan ${newSheets.length} lembar baru (Episode ${book.episodes}).`);
-
-  try {
-    await callBackendPost({ action: 'addEpisode', bookId: book.id, rawText });
-  } catch {
-    // Tersimpan di lokal
-  }
+  } catch {}
 });
 
 async function deletePageFromBook(bookId, pageId) {
@@ -866,29 +1205,27 @@ async function deletePageFromBook(bookId, pageId) {
 
   book.pages = book.pages.filter((p) => p.id !== pageId);
   saveState();
-  renderEditBookPagesList();
+  renderEpisodePagesEditor();
   renderHome();
 
   try {
     await callBackendPost({ action: 'deletePage', bookId, pageId });
-  } catch {
-    // Tersimpan di lokal
-  }
+  } catch {}
 }
 
-/* ==================== PEMBACA BUKU & SUARA ==================== */
+/* ==================== PEMBACA BUKU + AUTO-PLAY BERKELANJUTAN ==================== */
 function openBook(bookId, pageIdx = 0) {
   const book = appState.books.find((b) => b.id === bookId);
   if (!book || !book.pages || book.pages.length === 0) return;
 
-  stopSpeech();
+  stopSpeech(false);
   currentBookId = book.id;
   currentPageIndex = Math.max(0, Math.min(pageIdx, book.pages.length - 1));
   showView('reader');
-  renderCurrentPage('none');
+  renderCurrentPage('none', false);
 }
 
-function renderCurrentPage(direction = 'next') {
+function renderCurrentPage(direction = 'next', shouldAutoSpeak = false) {
   const book = appState.books.find((b) => b.id === currentBookId);
   if (!book) return;
 
@@ -900,58 +1237,60 @@ function renderCurrentPage(direction = 'next') {
   else if (direction === 'prev') card.classList.add('flip-prev');
 
   setTimeout(() => {
-    const layouts = ['layout-top', 'layout-side', 'layout-bottom'];
-    const layoutClass = page.layout || layouts[currentPageIndex % layouts.length];
-
-    content.className = `sheet-inner ${layoutClass}`;
+    content.className = 'sheet-inner';
     content.innerHTML = `
       <div class="sheet-art-box">
-        ${createCleanInkSvg(`${book.title}-${currentPageIndex}-${page.text}`)}
-        <div class="sheet-caption-note">${escapeHtml(page.safeArtNote || 'Ilustrasi garis hitam-putih')}</div>
+        ${renderPageArtworkHtml(page, page.text)}
       </div>
       <div class="sheet-text">${escapeHtml(page.text)}</div>
     `;
 
-    document.getElementById('readerBookTitle').textContent = book.title;
+    const epNum = page.episode || 1;
+    document.getElementById('readerBookTitle').textContent = `${book.title} • Ep.${epNum}`;
     document.getElementById('readerPageIndicator').textContent =
-      `Lembar ${currentPageIndex + 1} dari ${book.pages.length}`;
+      `Lembar ${currentPageIndex + 1} / ${book.pages.length}`;
 
     card.classList.remove('flip-next', 'flip-prev');
+
+    if (shouldAutoSpeak && autoPlayChainActive) {
+      startSpeakCurrentPage();
+    }
   }, direction === 'none' ? 0 : 180);
 }
 
-function goNextPage() {
+function goNextPage(fromAutoChain = false) {
   const book = appState.books.find((b) => b.id === currentBookId);
   if (!book) return;
-  stopSpeech();
+
   if (currentPageIndex < book.pages.length - 1) {
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     currentPageIndex += 1;
-    renderCurrentPage('next');
+    renderCurrentPage('next', fromAutoChain && autoPlayChainActive);
+  } else {
+    stopSpeech(true);
   }
 }
 
 function goPrevPage() {
   const book = appState.books.find((b) => b.id === currentBookId);
   if (!book) return;
-  stopSpeech();
+  stopSpeech(true);
   if (currentPageIndex > 0) {
     currentPageIndex -= 1;
-    renderCurrentPage('prev');
+    renderCurrentPage('prev', false);
   }
 }
 
-function toggleSpeakCurrentPage() {
-  if (isSpeaking) {
-    stopSpeech();
-    return;
-  }
+function startSpeakCurrentPage() {
   const book = appState.books.find((b) => b.id === currentBookId);
   if (!book || !('speechSynthesis' in window)) return;
 
+  window.speechSynthesis.cancel();
   const page = book.pages[currentPageIndex];
   const parts = page.text.split(/(?<=[.!?])\s+/).filter(Boolean);
-  const rate = parseFloat(document.getElementById('speedSelect').value || '1');
-  const autoNext = document.getElementById('autoNextToggle').checked;
+  const speedBase = parseFloat(document.getElementById('speedSelect').value || '1');
+  const voiceModel = getSelectedVoiceModel();
+  const finalRate = Math.max(0.7, Math.min(1.6, speedBase * (voiceModel.rateBoost || 1)));
   const voices = window.speechSynthesis.getVoices();
 
   isSpeaking = true;
@@ -959,30 +1298,50 @@ function toggleSpeakCurrentPage() {
   let idx = 0;
 
   function nextUtter() {
-    if (!isSpeaking || idx >= parts.length) {
-      isSpeaking = false;
-      document.getElementById('playAudioBtn').textContent = '▶ Putar Suara';
-      if (autoNext && currentPageIndex < book.pages.length - 1) goNextPage();
+    if (!isSpeaking) return;
+    if (idx >= parts.length) {
+      const autoNextChecked = document.getElementById('autoNextToggle').checked;
+      if (autoNextChecked && autoPlayChainActive && currentPageIndex < book.pages.length - 1) {
+        goNextPage(true);
+      } else {
+        stopSpeech(true);
+      }
       return;
     }
+
     const line = parts[idx++];
     const utter = new SpeechSynthesisUtterance(line);
     utter.lang = 'id-ID';
-    utter.rate = rate;
+    utter.pitch = voiceModel.pitch || 1;
+    utter.rate = finalRate;
+
     if (voices.length > 0) {
       const idVoices = voices.filter((v) => v.lang.toLowerCase().startsWith('id'));
       const pool = idVoices.length > 0 ? idVoices : voices;
-      utter.voice = pool[idx % pool.length];
+      const genderOffset = voiceModel.gender === 'Perempuan' ? 1 : 0;
+      utter.voice = pool[(idx + genderOffset) % pool.length];
     }
+
     utter.onend = nextUtter;
     utter.onerror = nextUtter;
     window.speechSynthesis.speak(utter);
   }
+
   nextUtter();
 }
 
-function stopSpeech() {
+function toggleSpeakCurrentPage() {
+  if (isSpeaking) {
+    stopSpeech(true);
+    return;
+  }
+  autoPlayChainActive = document.getElementById('autoNextToggle').checked;
+  startSpeakCurrentPage();
+}
+
+function stopSpeech(resetChain = true) {
   isSpeaking = false;
+  if (resetChain) autoPlayChainActive = false;
   if ('speechSynthesis' in window) window.speechSynthesis.cancel();
   const btn = document.getElementById('playAudioBtn');
   if (btn) btn.textContent = '▶ Putar Suara';
@@ -1016,7 +1375,6 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
   const username = document.getElementById('loginUsername').value.trim();
   const password = document.getElementById('loginPassword').value.trim();
 
-  // Cek di backend terlebih dahulu
   try {
     const res = await callBackendPost({ action: 'login', username, password });
     if (res && res.ok) {
@@ -1081,9 +1439,7 @@ document.getElementById('registerForm').addEventListener('submit', async (e) => 
 
   try {
     await callBackendPost({ action: 'registerUser', username, password });
-  } catch {
-    // Tersimpan di antrean lokal
-  }
+  } catch {}
 
   document.getElementById('registerForm').reset();
   document.getElementById('switchLoginTab').click();
@@ -1092,12 +1448,13 @@ document.getElementById('registerForm').addEventListener('submit', async (e) => 
 
 /* ==================== EVENT LISTENERS UMUM ==================== */
 document.getElementById('brandHomeTrigger').addEventListener('click', () => {
-  stopSpeech();
+  stopSpeech(true);
   showView('home');
   renderHome();
 });
 
 document.getElementById('headerProfileBtn').addEventListener('click', () => {
+  stopSpeech(true);
   renderProfileCard();
   showView('profile');
 });
@@ -1149,18 +1506,19 @@ document.querySelectorAll('.theme-choice').forEach((btn) => {
   btn.addEventListener('click', () => applyTheme(btn.dataset.themeChoice));
 });
 
-document.getElementById('backToBookListBtn').addEventListener('click', () => {
-  document.getElementById('editBookDetailCard').classList.add('hidden');
-  document.getElementById('editBookListCard').classList.remove('hidden');
-  renderBooksManageList();
+document.getElementById('backToBookListFromEpsBtn').addEventListener('click', showEditBookListView);
+document.getElementById('backToBookListFromAddEpsBtn').addEventListener('click', showEditBookListView);
+document.getElementById('backToEpisodesListBtn').addEventListener('click', () => {
+  if (editingBookId) openBookEpisodesList(editingBookId);
+  else showEditBookListView();
 });
 
 document.getElementById('backHomeBtn').addEventListener('click', () => {
-  stopSpeech();
+  stopSpeech(true);
   showView('home');
 });
 
-document.getElementById('nextPageBtn').addEventListener('click', goNextPage);
+document.getElementById('nextPageBtn').addEventListener('click', () => goNextPage(false));
 document.getElementById('prevPageBtn').addEventListener('click', goPrevPage);
 document.getElementById('playAudioBtn').addEventListener('click', toggleSpeakCurrentPage);
 

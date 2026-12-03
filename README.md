@@ -1,11 +1,7 @@
-# Pengalaman Cerita v4
+# Pengalaman Cerita v5
 
-## Fitur Lengkap di Versi 4
-- **Header Beranda:** Logo & nama aplikasi di kiri; Lonceng notifikasi + Foto profil bulat di kanan.
-- **Halaman Profil:** Kartu profil bergaya Facebook dengan foto profil bulat di tengah, biodata, dan ikon menu garis 3 di kanan atas.
-- **Menu Garis 3 (Slide-in Drawer ke Kiri):**
-  1. **Pengaturan:** Pengaturan Profil (biodata & upload foto), Pengaturan Akun (ubah username & password), dan Pengaturan User.
-  2. **Edit Tema:** Pilihan warna Merah, Biru, Hitam, atau Putih.
-  3. **User Management:** Daftar user aktif, tambah/hapus user, serta konfirmasi pendaftaran user baru dari notifikasi lonceng.
-  4. **Tambah Buku:** Form Judul, Kategori, Episode, Status (`Baru`, `On Going`, `Tamat`), kotak paste cerita panjang, proses cerdas dengan loading pembuatan lembaran + ilustrasi, lalu tombol **Save**.
-  5. **Edit Buku:** Daftar buku untuk mengedit metadata, menambah episode baru, atau menghapus lembar.
+## Ringkasan Pembaruan v5
+- **Edit Buku (Pop-Up → List Episode → Edit Teks & Gambar):** Klik buku memunculkan pop-up `Edit`, `Tambah Episode`, dan `Hapus`. Pilih `Edit` untuk membuka daftar episode, lalu klik episode untuk mengedit teks cerita serta tipe komik/gambar unggahan tiap lembar.
+- **Menu Slide & 8 Model Suara:** Tersedia 5 model suara perempuan (*Nadia Narator*, *Sora Ceria*, *Rania Tenang*, *Mira Tegas*, *Kirana Dramatis*) dan 3 model suara laki-laki (*Raka Narator*, *Bima Berat*, *Damar Santai*) lengkap dengan tombol tes suara.
+- **Komik Kontekstual per Lembaran:** Hasil *upload* cerita panjang otomatis menganalisis adegan tiap lembar (dialog tokoh, malam/misteri, perjalanan/aksi, catatan/panduan, atau latar suasana) menjadi ilustrasi panel komik yang sesuai.
+- **Halaman Baca Nyaman & Full Screen:** Lebar konsisten di layar HP, font komik & narasi yang jelas, auto-play berkelanjutan saat slide berganti, serta tombol kontrol floating agar area baca lega.

@@ -1,7 +1,7 @@
 {
   "name": "Pengalaman Cerita",
   "short_name": "Cerita",
-  "description": "Pustaka cerita dan panduan dengan kartu profil, tema kustom, dan audio cerdas per lembar.",
+  "description": "Komik narasi, panduan, model suara karakter, dan manajemen buku interaktif.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
