@@ -1,7 +1,7 @@
 {
   "name": "Pengalaman Cerita",
   "short_name": "Cerita",
-  "description": "Buku elektronik lengkap lintas kategori dengan ilustrasi hitam-putih dan suara cerdas per lembar.",
+  "description": "Pustaka cerita dan panduan dengan kartu profil, tema kustom, dan audio cerdas per lembar.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

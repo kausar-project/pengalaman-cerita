@@ -8,19 +8,93 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
-<body>
+<body data-theme="hitam">
+  <!-- Header Global -->
   <header class="topbar">
-    <div class="brand-wrap">
-      <h1 class="brand-title">Pengalaman Cerita</h1>
-      <p class="brand-tagline">Buku elektronik lengkap lintas kategori: cerita fiksi, tutorial, horor, dongeng, tips kehidupan, tips dewasa, dan lainnya.</p>
+    <button id="brandHomeTrigger" class="brand-wrap" type="button" aria-label="Kembali ke Beranda">
+      <span class="brand-logo" aria-hidden="true">
+        <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+          <rect x="3" y="3" width="30" height="30" rx="8" fill="var(--accent)"/>
+          <path d="M11 10h11a3 3 0 0 1 3 3v13H11V10z" stroke="#fff" stroke-width="2"/>
+          <line x1="14" y1="10" x2="14" y2="26" stroke="#fff" stroke-width="2"/>
+        </svg>
+      </span>
+      <span class="brand-text-group">
+        <span class="brand-title">Pengalaman Cerita</span>
+        <span class="brand-subtitle">Pustaka Cerita & Panduan</span>
+      </span>
+    </button>
+
+    <div class="header-right" id="headerRightControls">
+      <!-- Saat belum login -->
+      <button id="openAuthBtn" class="btn-primary btn-sm" type="button">Masuk / Daftar</button>
+
+      <!-- Saat di Beranda (setelah login) -->
+      <div id="homeHeaderActions" class="header-actions hidden">
+        <button id="notifBellBtn" class="icon-btn bell-btn" type="button" aria-label="Notifikasi">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <span id="notifBadge" class="notif-badge hidden">0</span>
+        </button>
+
+        <button id="headerProfileBtn" class="avatar-btn" type="button" aria-label="Buka Profil">
+          <img id="headerAvatarImg" src="" alt="Foto Profil" />
+        </button>
+      </div>
+
+      <!-- Saat di Halaman Profil (menggantikan posisi foto profil) -->
+      <button id="hamburgerDrawerBtn" class="icon-btn hamburger-btn hidden" type="button" aria-label="Menu">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <line x1="3" y1="12" x2="21" y2="12"/>
+          <line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+      </button>
     </div>
-    <button id="openFounderBtn" class="btn-founder" type="button">Founder Login</button>
   </header>
 
+  <!-- Popover Notifikasi Lonceng -->
+  <div id="notifPopover" class="notif-popover hidden">
+    <div class="notif-head">
+      <strong>Notifikasi</strong>
+      <button id="closeNotifBtn" class="icon-close" type="button">✕</button>
+    </div>
+    <div id="notifList" class="notif-list"></div>
+  </div>
+
+  <!-- VIEW 1: BERANDA -->
   <main id="homeView" class="home-view">
     <div id="categoryRows" class="category-rows"></div>
   </main>
 
+  <!-- VIEW 2: PROFIL (Kartu Profil ala Facebook) -->
+  <section id="profileView" class="profile-view hidden" aria-label="Halaman Profil">
+    <div class="fb-profile-card">
+      <div class="fb-cover-banner"></div>
+      <div class="fb-avatar-center">
+        <img id="profileCardAvatar" src="" alt="Foto Profil Tengah" />
+      </div>
+      <div class="fb-profile-info">
+        <h2 id="profileDisplayName" class="fb-name">Pengguna</h2>
+        <p id="profileUsernameTag" class="fb-handle">@username</p>
+        <span id="profileRoleBadge" class="role-badge">Member</span>
+        <p id="profileBioText" class="fb-bio">Belum ada biodata.</p>
+        <div class="fb-meta-row">
+          <span id="profileLocationText">Indonesia</span>
+          <span>•</span>
+          <span id="profileJoinedText">Bergabung 2026</span>
+        </div>
+        <div class="fb-profile-actions">
+          <button id="quickEditProfileBtn" class="btn-secondary" type="button">Edit Biodata & Foto</button>
+          <button id="profileBackHomeBtn" class="btn-ghost" type="button">← Ke Beranda</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: PEMBACA BUKU (FLIP SHEET + AUDIO) -->
   <section id="readerView" class="reader-view hidden" aria-label="Halaman Baca Buku">
     <div class="reader-topbar">
       <button id="backHomeBtn" class="btn-ghost" type="button">← Beranda</button>
@@ -58,70 +132,320 @@
     </footer>
   </section>
 
-  <!-- Popup Login Founder -->
-  <div id="founderLoginModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
+  <!-- VIEW 4: SUB-HALAMAN MENU GARIS 3 -->
+  <section id="subPageView" class="subpage-view hidden" aria-label="Halaman Pengaturan dan Manajemen">
+    <div class="subpage-header">
+      <button id="subPageBackBtn" class="btn-ghost" type="button">← Kembali ke Profil</button>
+      <h2 id="subPageTitle" class="subpage-title">Pengaturan</h2>
+    </div>
+
+    <!-- PANEL A: PENGATURAN (1. Profil, 2. Akun, 3. User) -->
+    <div id="panelSettings" class="subpanel hidden">
+      <div class="tabs-bar">
+        <button class="tab-pill active" data-settings-tab="tabProfile" type="button">1. Pengaturan Profil</button>
+        <button class="tab-pill" data-settings-tab="tabAccount" type="button">2. Pengaturan Akun</button>
+        <button class="tab-pill founder-only-el" data-settings-tab="tabUsers" type="button">3. Pengaturan User</button>
+      </div>
+
+      <!-- Tab 1: Pengaturan Profil (Edit Biodata & Foto) -->
+      <form id="editProfileForm" class="card-panel form-stack">
+        <h3>Edit Biodata Profil</h3>
+        <div class="avatar-edit-row">
+          <img id="settingsAvatarPreview" class="avatar-preview-lg" src="" alt="Preview Foto" />
+          <div class="avatar-upload-controls">
+            <label class="btn-secondary file-upload-label">
+              Pilih Foto dari Galeri
+              <input id="avatarFileInput" type="file" accept="image/*" hidden />
+            </label>
+            <span class="hint-text">Foto otomatis dikompresi ringan agar tersimpan di profil.</span>
+          </div>
+        </div>
+        <label>
+          Nama Tampilan
+          <input id="inputDisplayName" type="text" required placeholder="Nama lengkap atau nama pena" />
+        </label>
+        <label>
+          Bio Singkat
+          <textarea id="inputBio" rows="3" placeholder="Tulis biodata singkat seperti media sosial..."></textarea>
+        </label>
+        <label>
+          Kota / Domisili
+          <input id="inputLocation" type="text" placeholder="Contoh: Samarinda, Indonesia" />
+        </label>
+        <button type="submit" class="btn-primary">Simpan Biodata Profil</button>
+      </form>
+
+      <!-- Tab 2: Pengaturan Akun (Ubah Username & Password) -->
+      <form id="editAccountForm" class="card-panel form-stack hidden">
+        <h3>Pengaturan Akun (Username & Password)</h3>
+        <label>
+          Username Baru
+          <input id="inputNewUsername" type="text" required placeholder="Masukkan username baru" />
+        </label>
+        <label>
+          Password Baru (Kosongkan jika tidak ingin mengganti password)
+          <input id="inputNewPassword" type="password" placeholder="Masukkan password baru" />
+        </label>
+        <button type="submit" class="btn-primary">Simpan Perubahan Akun</button>
+      </form>
+
+      <!-- Tab 3: Pengaturan User (Ringkas di dalam Pengaturan) -->
+      <div id="tabUsers" class="card-panel form-stack hidden">
+        <h3>Kelola & Konfirmasi User</h3>
+        <p class="hint-text">Konfirmasi pendaftar baru, tambahkan user manual, atau hapus akun user.</p>
+        <div id="settingsUserContainer"></div>
+      </div>
+    </div>
+
+    <!-- PANEL B: EDIT TEMA -->
+    <div id="panelTheme" class="subpanel hidden">
+      <div class="card-panel form-stack">
+        <h3>Pilih Tema Tampilan Aplikasi</h3>
+        <p class="hint-text">Tema langsung diterapkan ke seluruh halaman dan tersimpan otomatis.</p>
+        <div class="theme-grid">
+          <button class="theme-choice" data-theme-choice="merah" type="button">
+            <span class="swatch swatch-merah"></span>
+            <strong>Merah</strong>
+          </button>
+          <button class="theme-choice" data-theme-choice="biru" type="button">
+            <span class="swatch swatch-biru"></span>
+            <strong>Biru</strong>
+          </button>
+          <button class="theme-choice" data-theme-choice="hitam" type="button">
+            <span class="swatch swatch-hitam"></span>
+            <strong>Hitam</strong>
+          </button>
+          <button class="theme-choice" data-theme-choice="putih" type="button">
+            <span class="swatch swatch-putih"></span>
+            <strong>Putih</strong>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL C: USER MANAGEMENT LENGKAP -->
+    <div id="panelUserMgmt" class="subpanel hidden">
+      <div class="card-panel form-stack">
+        <h3>Tambah User Baru Secara Manual</h3>
+        <form id="manualAddUserForm" class="inline-form-grid">
+          <input id="manualNewUser" type="text" required placeholder="Username baru" />
+          <input id="manualNewPass" type="text" required placeholder="Password baru" />
+          <button type="submit" class="btn-primary">+ Tambah User</button>
+        </form>
+      </div>
+
+      <div class="card-panel form-stack">
+        <h3>Menunggu Konfirmasi Founder (<span id="pendingCountLabel">0</span>)</h3>
+        <div id="pendingUsersList" class="user-list-stack"></div>
+      </div>
+
+      <div class="card-panel form-stack">
+        <h3>Daftar User Aktif</h3>
+        <div id="activeUsersList" class="user-list-stack"></div>
+      </div>
+    </div>
+
+    <!-- PANEL D: TAMBAH BUKU (Proses Cerdas Lembaran + Gambar) -->
+    <div id="panelAddBook" class="subpanel hidden">
+      <div class="card-panel form-stack">
+        <h3>Tambah Buku Baru</h3>
+        <label>
+          Judul Buku
+          <input id="newBookTitle" type="text" required placeholder="Contoh: Jejak Langkah Malam" />
+        </label>
+        <div class="two-col-grid">
+          <label>
+            Kategori
+            <select id="newBookCategory">
+              <option value="Cerita Fiksi">Cerita Fiksi</option>
+              <option value="Horor">Horor</option>
+              <option value="Dongeng">Dongeng</option>
+              <option value="Tutorial">Tutorial</option>
+              <option value="Tips Kehidupan">Tips Kehidupan</option>
+              <option value="Tips Dewasa">Tips Dewasa</option>
+            </select>
+          </label>
+          <label>
+            Nomor Episode
+            <input id="newBookEpisode" type="number" min="1" value="1" />
+          </label>
+        </div>
+        <label>
+          Status Buku
+          <select id="newBookStatus">
+            <option value="Baru">Baru</option>
+            <option value="On Going">On Going</option>
+            <option value="Tamat">Tamat</option>
+          </select>
+        </label>
+        <label>
+          Kotak Paste Cerita Panjang
+          <textarea id="newBookRawText" rows="7" placeholder="Tempel (paste) naskah cerita panjang di sini. Teks nyasar seperti nomor halaman atau watermark akan otomatis dipotong..."></textarea>
+        </label>
+
+        <button id="smartProcessBookBtn" class="btn-primary" type="button">
+          ⚡ Proses Cerdas Lembaran & Ilustrasi
+        </button>
+
+        <!-- Progress Bar Proses Cerdas -->
+        <div id="smartProcessProgress" class="process-box hidden">
+          <div class="process-status-row">
+            <span id="processStepText">Menganalisis struktur cerita...</span>
+            <span id="processPercentText">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="processBarFill" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Hasil Preview Lembaran + Gambar Sebelum Save -->
+        <div id="generatedBookPreview" class="generated-preview hidden">
+          <div class="preview-head">
+            <h4>Hasil Generasi (<span id="generatedSheetCount">0</span> Lembar Siap Simpan)</h4>
+            <button id="saveGeneratedBookBtn" class="btn-primary" type="button">💾 Save Buku ke Beranda</button>
+          </div>
+          <div id="generatedSheetsGrid" class="generated-sheets-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL E: EDIT BUKU (List Buku -> Edit / Tambah Episode) -->
+    <div id="panelEditBook" class="subpanel hidden">
+      <div id="editBookListCard" class="card-panel form-stack">
+        <h3>Pilih Buku untuk Diedit atau Tambah Episode</h3>
+        <div id="booksManageList" class="user-list-stack"></div>
+      </div>
+
+      <div id="editBookDetailCard" class="card-panel form-stack hidden">
+        <div class="modal-head">
+          <h3 id="editingBookHeading">Edit Buku</h3>
+          <button id="backToBookListBtn" class="btn-ghost" type="button">← Daftar Buku</button>
+        </div>
+
+        <form id="updateBookMetaForm" class="form-stack">
+          <label>
+            Judul Buku
+            <input id="editBookTitleInput" type="text" required />
+          </label>
+          <div class="two-col-grid">
+            <label>
+              Kategori
+              <select id="editBookCategoryInput">
+                <option value="Cerita Fiksi">Cerita Fiksi</option>
+                <option value="Horor">Horor</option>
+                <option value="Dongeng">Dongeng</option>
+                <option value="Tutorial">Tutorial</option>
+                <option value="Tips Kehidupan">Tips Kehidupan</option>
+                <option value="Tips Dewasa">Tips Dewasa</option>
+              </select>
+            </label>
+            <label>
+              Status
+              <select id="editBookStatusInput">
+                <option value="Baru">Baru</option>
+                <option value="On Going">On Going</option>
+                <option value="Tamat">Tamat</option>
+              </select>
+            </label>
+          </div>
+          <button type="submit" class="btn-secondary">Simpan Info Buku</button>
+        </form>
+
+        <hr class="divider" />
+
+        <div class="form-stack">
+          <h4>Tambah Episode / Lanjutan Cerita</h4>
+          <textarea id="appendEpisodeRawText" rows="5" placeholder="Tempel lanjutan episode baru di sini..."></textarea>
+          <button id="appendEpisodeBtn" class="btn-primary" type="button">⚡ Proses & Tambahkan Episode</button>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="form-stack">
+          <h4>Daftar Lembaran dalam Buku Ini</h4>
+          <ul id="editBookPagesList" class="pages-manage-list"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE-IN DRAWER MENU GARIS 3 (Geser mulus memunculkan menu ke kiri) -->
+  <div id="drawerBackdrop" class="drawer-backdrop hidden"></div>
+  <aside id="sideDrawer" class="side-drawer" aria-hidden="true">
+    <div class="drawer-header">
+      <div class="drawer-user-mini">
+        <img id="drawerAvatarImg" src="" alt="Avatar" />
+        <div>
+          <strong id="drawerUserName">Pengguna</strong>
+          <span id="drawerUserRole" class="drawer-role-text">Member</span>
+        </div>
+      </div>
+      <button id="closeDrawerBtn" class="icon-close" type="button">✕</button>
+    </div>
+
+    <nav class="drawer-nav">
+      <button class="drawer-item" data-drawer-action="settings" type="button">
+        <span>⚙️</span> Pengaturan
+      </button>
+      <button class="drawer-item" data-drawer-action="theme" type="button">
+        <span>🎨</span> Edit Tema
+      </button>
+      <button class="drawer-item founder-only-el" data-drawer-action="users" type="button">
+        <span>👥</span> User Management
+        <span id="drawerPendingPill" class="pill-count hidden">0</span>
+      </button>
+      <button class="drawer-item founder-only-el" data-drawer-action="add-book" type="button">
+        <span>📖</span> Tambah Buku
+      </button>
+      <button class="drawer-item founder-only-el" data-drawer-action="edit-book" type="button">
+        <span>✏️</span> Edit Buku
+      </button>
+    </nav>
+
+    <div class="drawer-footer">
+      <button id="drawerLogoutBtn" class="btn-ghost full-width" type="button">Keluar Akun</button>
+    </div>
+  </aside>
+
+  <!-- MODAL LOGIN & DAFTAR USER BARU -->
+  <div id="authModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
     <div class="modal-box">
       <div class="modal-head">
-        <h2 id="loginModalTitle">Login Founder</h2>
-        <button id="closeLoginModalBtn" class="icon-close" type="button">✕</button>
+        <h2 id="authModalTitle">Masuk ke Pengalaman Cerita</h2>
+        <button id="closeAuthModalBtn" class="icon-close" type="button">✕</button>
       </div>
-      <form id="founderLoginForm" class="form-stack">
+
+      <div class="auth-switch-bar">
+        <button id="switchLoginTab" class="auth-tab active" type="button">Login</button>
+        <button id="switchRegisterTab" class="auth-tab" type="button">Daftar User Baru</button>
+      </div>
+
+      <!-- Form Login -->
+      <form id="loginForm" class="form-stack">
         <label>
           Username
-          <input id="founderUsername" type="text" required value="kausar.af" placeholder="kausar.af" />
+          <input id="loginUsername" type="text" required placeholder="Masukkan username" />
         </label>
         <label>
           Password
-          <input id="founderPassword" type="password" required placeholder="Masukkan password atau password master" />
+          <input id="loginPassword" type="password" required placeholder="Masukkan password" />
         </label>
-        <p class="hint-text">Login founder untuk menambah lanjutan cerita, menghapus lembar, dan mengubah pengaturan akun.</p>
-        <button type="submit" class="btn-primary full-width">Masuk Panel Founder</button>
+        <button type="submit" class="btn-primary full-width">Masuk</button>
       </form>
-    </div>
-  </div>
 
-  <!-- Panel Kelola Cerita & Pengaturan Founder -->
-  <div id="founderPanelModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="panelModalTitle">
-    <div class="modal-box modal-wide">
-      <div class="modal-head">
-        <h2 id="panelModalTitle">Studio Founder — Kelola Cerita & Pengaturan</h2>
-        <button id="closePanelModalBtn" class="icon-close" type="button">✕</button>
-      </div>
-
-      <div class="form-stack">
+      <!-- Form Daftar User Baru -->
+      <form id="registerForm" class="form-stack hidden">
         <label>
-          Pilih Cerita
-          <select id="founderBookSelect"></select>
+          Buat Username Bebas
+          <input id="regUsername" type="text" required placeholder="Contoh: pembaca.setia" />
         </label>
-
         <label>
-          Tempel (Paste) Isi Episode / Lanjutan Cerita (Auto-Cut Aktif)
-          <textarea id="founderRawText" rows="6" placeholder="Paste isi episode di sini. Teks nyasar seperti nomor halaman, watermark, atau catatan luar cerita akan otomatis terpotong..."></textarea>
+          Buat Password Bebas
+          <input id="regPassword" type="password" required placeholder="Masukkan password pilihanmu" />
         </label>
-
-        <div class="row-actions">
-          <button id="processEpisodeBtn" class="btn-primary" type="button">Auto-Cut & Proses Lembaran</button>
-          <button id="logoutFounderBtn" class="btn-ghost" type="button">Keluar</button>
-        </div>
-
-        <div class="manage-pages-box">
-          <h3>Daftar Lembaran Cerita Terpilih (Klik Hapus Jika Kurang Layak)</h3>
-          <ul id="founderPagesList" class="pages-manage-list"></ul>
-        </div>
-
-        <form id="founderSettingsForm" class="settings-box form-stack">
-          <h3>Pengaturan Akun Founder</h3>
-          <label>
-            Username Founder Baru
-            <input id="newFounderUsername" type="text" placeholder="Contoh: kausar.af" />
-          </label>
-          <label>
-            Password Founder Baru (Kosongkan jika tidak ingin mengubah password)
-            <input id="newFounderPassword" type="password" placeholder="Masukkan password baru" />
-          </label>
-          <button type="submit" class="btn-secondary">Simpan Pengaturan Akun</button>
-        </form>
-      </div>
+        <p class="hint-text">Setelah mendaftar, notifikasi otomatis terkirim ke Founder untuk konfirmasi akunmu.</p>
+        <button type="submit" class="btn-primary full-width">Kirim Pendaftaran</button>
+      </form>
     </div>
   </div>
 
