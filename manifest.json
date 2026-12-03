@@ -1,0 +1,17 @@
+{
+  "name": "Pengalaman Cerita",
+  "short_name": "Cerita",
+  "description": "Buku elektronik lengkap lintas kategori dengan ilustrasi hitam-putih dan suara cerdas per lembar.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f0f12",
+  "theme_color": "#0f0f12",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%23121216'/%3E%3Crect x='42' y='34' width='108' height='124' rx='10' fill='none' stroke='%23ffffff' stroke-width='8'/%3E%3Cline x1='66' y1='34' x2='66' y2='158' stroke='%23ffffff' stroke-width='6'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}

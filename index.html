@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f0f12" />
+  <title>Pengalaman Cerita</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-wrap">
+      <h1 class="brand-title">Pengalaman Cerita</h1>
+      <p class="brand-tagline">Buku elektronik lengkap lintas kategori: cerita fiksi, tutorial, horor, dongeng, tips kehidupan, tips dewasa, dan lainnya.</p>
+    </div>
+    <button id="openFounderBtn" class="btn-founder" type="button">Founder Login</button>
+  </header>
+
+  <main id="homeView" class="home-view">
+    <div id="categoryRows" class="category-rows"></div>
+  </main>
+
+  <section id="readerView" class="reader-view hidden" aria-label="Halaman Baca Buku">
+    <div class="reader-topbar">
+      <button id="backHomeBtn" class="btn-ghost" type="button">← Beranda</button>
+      <div class="reader-meta">
+        <span id="readerBookTitle" class="reader-book-title"></span>
+        <span id="readerPageIndicator" class="reader-page-indicator"></span>
+      </div>
+      <div class="reader-controls-mini">
+        <label class="toggle-auto">
+          <input id="autoNextToggle" type="checkbox" checked />
+          <span>Auto-Lanjut</span>
+        </label>
+        <label class="speed-wrap">
+          <span>Kecepatan</span>
+          <select id="speedSelect">
+            <option value="0.8">0.8x</option>
+            <option value="1" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.5">1.5x</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div id="bookStage" class="book-stage">
+      <article id="sheetCard" class="sheet-card">
+        <div id="sheetContent" class="sheet-inner"></div>
+      </article>
+    </div>
+
+    <footer class="reader-footer">
+      <button id="prevPageBtn" class="btn-secondary" type="button">Lembar Sebelumnya</button>
+      <button id="playAudioBtn" class="btn-primary" type="button">▶ Putar Suara</button>
+      <button id="nextPageBtn" class="btn-secondary" type="button">Lembar Berikutnya</button>
+    </footer>
+  </section>
+
+  <!-- Popup Login Founder -->
+  <div id="founderLoginModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="loginModalTitle">Login Founder</h2>
+        <button id="closeLoginModalBtn" class="icon-close" type="button">✕</button>
+      </div>
+      <form id="founderLoginForm" class="form-stack">
+        <label>
+          Username
+          <input id="founderUsername" type="text" required placeholder="kausar.af" />
+        </label>
+        <label>
+          Password
+          <input id="founderPassword" type="password" required placeholder="Masukkan password atau password master" />
+        </label>
+        <p class="hint-text">Login founder untuk menambah lanjutan cerita, menghapus lembar, dan mengubah pengaturan akun.</p>
+        <button type="submit" class="btn-primary full-width">Masuk Panel Founder</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Panel Kelola Cerita & Pengaturan Founder -->
+  <div id="founderPanelModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="panelModalTitle">
+    <div class="modal-box modal-wide">
+      <div class="modal-head">
+        <h2 id="panelModalTitle">Studio Founder — Kelola Cerita & Pengaturan</h2>
+        <button id="closePanelModalBtn" class="icon-close" type="button">✕</button>
+      </div>
+
+      <div class="form-stack">
+        <label>
+          Pilih Cerita
+          <select id="founderBookSelect"></select>
+        </label>
+
+        <label>
+          Tempel (Paste) Isi Episode / Lanjutan Cerita (Auto-Cut Aktif)
+          <textarea id="founderRawText" rows="6" placeholder="Paste isi episode di sini. Teks nyasar seperti nomor halaman, watermark, atau catatan luar cerita akan otomatis terpotong..."></textarea>
+        </label>
+
+        <div class="row-actions">
+          <button id="processEpisodeBtn" class="btn-primary" type="button">Auto-Cut & Proses Lembaran</button>
+          <button id="logoutFounderBtn" class="btn-ghost" type="button">Keluar</button>
+        </div>
+
+        <div class="manage-pages-box">
+          <h3>Daftar Lembaran Cerita Terpilih (Klik Hapus Jika Kurang Layak)</h3>
+          <ul id="founderPagesList" class="pages-manage-list"></ul>
+        </div>
+
+        <form id="founderSettingsForm" class="settings-box form-stack">
+          <h3>Pengaturan Akun Founder</h3>
+          <label>
+            Username Founder Baru
+            <input id="newFounderUsername" type="text" placeholder="Contoh: kausar.af" />
+          </label>
+          <label>
+            Password Founder Baru (Kosongkan jika tidak ingin mengubah password)
+            <input id="newFounderPassword" type="password" placeholder="Masukkan password baru" />
+          </label>
+          <button type="submit" class="btn-secondary">Simpan Pengaturan Akun</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
